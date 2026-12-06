@@ -61,6 +61,9 @@ h1{font-family:"Baloo 2","Trebuchet MS",sans-serif;text-align:center;margin:8px 
 .lb{display:inline-block;color:#fff;border-radius:99px;padding:3px 18px;font-weight:800;margin:8px 0 2px}
 .pp small{display:block;color:#64748b;margin-top:4px}
 .pb{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.o.r3{flex-wrap:nowrap}.o.r3 button{white-space:nowrap}
+.o.g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}.o.g4 button{min-width:0;white-space:nowrap}
+.o.col{flex-direction:column;flex-wrap:nowrap;align-items:flex-start}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
 .rh{display:flex;flex-direction:column;gap:6px}.rr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:6px 10px}.rr b{font-size:20px}.rr .bt{margin-left:auto;padding:6px 14px;font-size:13px}
 .nm select{display:block;margin-top:6px;font:inherit;border:2px solid var(--bd);border-radius:8px;padding:2px 6px;max-width:100%;background:#fff}
@@ -229,7 +232,7 @@ ${rvr?`<div class="nm"><span><b>${esc(rvr.nama)}</b> · ${new Date(rvr.ts).toLoc
 <div class="pt">Petunjuk: ${d.ins}</div>
 <div class="qs">${d.qs.map((q,i)=>sp_(i)??`<div class="q ${done?(okq(i,q,0)?'ok':'no'):''}"><p>${done?bd_(okq(i,q,0),pick[i]==null&&!(rvr&&!gpk(rvr))):''}<span class="n">${i+1}</span>${q[0]}</p><div class="o">${q[1].map((o,j)=>`<button class="${pick[i]==j?'s ':''}${done&&j==q[2]?'k ':''}${done&&pick[i]==j&&j!=q[2]?'w':''}" onclick="ch(${i},${j})"><b>${L[j]}</b>${o}</button>`).join('')}</div></div>`).join('')}${(d.x||[]).map((q,k)=>xr(q,d.qs.length+k)).join('')}</div>
 <div class="bar">${rvr?`<button class="bt g2" onclick="bk()">← Kembali ke Laporan</button>`:`<button class="bt" onclick="chk()">${done?'🏆 Lihat Nilai':'✔ Selesai &amp; Lihat Nilai'}</button><button class="bt g2" onclick="open_(D.indexOf(cur))">↻ Ulangi</button>`}</div>
-<div class="ft">${d.ft}</div>${done&&pop?popup():''}`;document.body.style.overflow=done&&pop?'hidden':'';if(!rvr)tick();mdraw();requestAnimationFrame(mdraw)}
+<div class="ft">${d.ft}</div>${done&&pop?popup():''}`;document.body.style.overflow=done&&pop?'hidden':'';if(!rvr)tick();lay_();mdraw();requestAnimationFrame(mdraw)}
 function ch(i,j){if(done)return;pick[i]=j;const y=scrollY;render();scrollTo(0,y)}
 function chk(){if(!done){done=true;clearInterval(tid);save();cd=H[H.length-1].dur}pop=true;const y=scrollY;render();scrollTo(0,y)}
 function closePop(){pop=false;const y=scrollY;render();scrollTo(0,y)}
@@ -323,7 +326,9 @@ app.addEventListener('pointerup',e=>{const g=MD.drag;if(!g)return;MD.drag=null;c
 if(g.moved){const E=document.elementFromPoint(e.clientX,e.clientY),r=E&&E.closest('[data-r]');if(r)mconn(g.i,+r.dataset.r);else mdraw()}else{MD.sel=MD.sel==g.i?null:g.i;rr()}});
 app.addEventListener('pointercancel',()=>{MD.drag=null;mdraw()});
 app.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-r]');if(!r||done||MD.sel==null)return;mconn(MD.sel,+r.dataset.r)});
-addEventListener('resize',()=>mdraw());
+addEventListener('resize',()=>{lay_();mdraw()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lay_);
+function lay_(){document.querySelectorAll('.o').forEach(o=>{const n=o.children.length;o.classList.remove('r3','g4','col');if(n==3){o.classList.add('r3');if(o.scrollWidth>o.clientWidth+1){o.classList.remove('r3');o.classList.add('col')}}else if(n==4){o.classList.add('g4');if([...o.children].some(b=>b.scrollWidth>b.clientWidth+1)){o.classList.remove('g4');o.classList.add('col')}}})}
+
 function ok_(q,v){v=(v||'').trim().toLowerCase();return q[2].some(a=>a.toLowerCase()==v)}
 function xr(q,i){const v=pick[i]||'',u=q[0]=='u',c=done&&!u?(okq(i,q,1)?'ok':'no'):'';return `<div class="q ${c}"><p>${done&&!u?bd_(okq(i,q,1),!v.trim()&&!(rvr&&!gpk(rvr))):''}<span class="n">${i+1}</span>${q[1]}</p>`+(u?`<textarea rows=3 style="width:100%;font:inherit" ${done?'readonly':''} oninput="pick[${i}]=this.value;fl_()">${v}</textarea>`:`<input style="border:0;border-bottom:2px dotted #666;background:none;font:inherit;width:90%" value="${v.replace(/"/g,'&quot;')}" ${done?'readonly':''} oninput="pick[${i}]=this.value;fl_()">`)+(done?`<small style="display:block;margin-top:4px;color:#166534"><b>${u?'Contoh jawaban':'Jawaban'}:</b> ${u?q[2]:q[2][0]}</small>`:'')+'</div>'}
 function popup(){const x=cur.x||[],n0=cur.qs.length,n=cur.qs.filter((q,i)=>pick[i]==q[2]).length+x.filter((q,k)=>q[0]=='i'&&ok_(q,pick[n0+k])).length,t=n0+x.filter(q=>q[0]=='i').length;const v=Math.round(n/t*100),[lt,lc]=lv(v),em=v>=85?'🎉':v>=70?'😊':v>=55?'🙂':'💪';
